@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ArrowLeft, ImagePlus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Camera, ImagePlus, Trash2, Upload } from "lucide-react";
 import { CURRENCY_SYMBOL } from "@/lib/utils";
+import { compressImageFile } from "@/lib/image-compress";
 import { createProducto, updateProducto } from "@/app/productos/actions";
 
 export interface CategoriaSelectOption {
@@ -88,8 +89,9 @@ export function ProductoForm({
     setUploadError(null);
     setUploadingImage(true);
     try {
+      const processedFile = await compressImageFile(file);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", processedFile);
 
       const res = await fetch("/api/uploads/productos", {
         method: "POST",
@@ -334,11 +336,23 @@ export function ProductoForm({
                 <div className="flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                      <Upload className="h-3.5 w-3.5" />
-                      {uploadingImage ? "Subiendo..." : "Subir foto"}
+                      <Camera className="h-3.5 w-3.5" />
+                      {uploadingImage ? "Procesando..." : "Tomar foto"}
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/webp"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handleImageFileChange}
+                        disabled={uploadingImage}
+                        className="sr-only"
+                      />
+                    </label>
+                    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingImage ? "Subiendo..." : "Subir archivo"}
+                      <input
+                        type="file"
+                        accept="image/*"
                         onChange={handleImageFileChange}
                         disabled={uploadingImage}
                         className="sr-only"
@@ -355,7 +369,7 @@ export function ProductoForm({
                       </button>
                     )}
                     <span className="text-[11px] text-slate-500">
-                      JPG, PNG o WebP · Máx. 2 MB
+                      Se comprime automáticamente antes de subir
                     </span>
                   </div>
 
