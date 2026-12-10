@@ -13,6 +13,7 @@ export default async function NuevoComprobantePage() {
       codigoBarras: true,
       nombre: true,
       marca: true,
+      imagenUrl: true,
       precioUnitario: true,
       stockActual: true,
       unidadMedida: {
@@ -27,6 +28,7 @@ export default async function NuevoComprobantePage() {
     codigoBarras: p.codigoBarras,
     nombre: p.nombre,
     marca: p.marca,
+    imagenUrl: p.imagenUrl,
     precioUnitario: Number(p.precioUnitario),
     stockActual: Number(p.stockActual),
     unidadAbreviatura: p.unidadMedida.abreviatura,

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { ArrowLeft, Plus, Search, Trash2 } from "lucide-react";
 import { formatMoney, formatQuantity } from "@/lib/utils";
+import { ProductThumbnail } from "@/components/inventario/product-thumbnail";
 import { round2 } from "@/lib/validations/fase2";
 import { emitirComprobante } from "@/app/comprobantes/actions";
 
@@ -14,6 +15,7 @@ export interface ProductoComprobanteOption {
   codigoBarras: string | null;
   nombre: string;
   marca: string | null;
+  imagenUrl: string | null;
   precioUnitario: number;
   stockActual: number;
   unidadAbreviatura: string;
@@ -176,18 +178,25 @@ export function NuevoComprobanteClient({
                       key={p.id}
                       className="flex items-center justify-between gap-2 px-3 py-2 text-sm hover:bg-slate-50"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-900">
-                          {p.nombre}
-                        </p>
-                        <p className="font-mono text-xs text-slate-500">
-                          {p.sku} · {formatMoney(p.precioUnitario)} · Stock:{" "}
-                          {formatQuantity(
-                            p.stockActual,
-                            p.unidadPermiteDecimales
-                          )}{" "}
-                          {p.unidadAbreviatura}
-                        </p>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <ProductThumbnail
+                          src={p.imagenUrl}
+                          alt={p.nombre}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-slate-900">
+                            {p.nombre}
+                          </p>
+                          <p className="font-mono text-xs text-slate-500">
+                            {p.sku} · {formatMoney(p.precioUnitario)} · Stock:{" "}
+                            {formatQuantity(
+                              p.stockActual,
+                              p.unidadPermiteDecimales
+                            )}{" "}
+                            {p.unidadAbreviatura}
+                          </p>
+                        </div>
                       </div>
                       <button
                         type="button"
@@ -247,17 +256,26 @@ export function NuevoComprobanteClient({
                     return (
                       <tr key={line.producto.id}>
                         <td className="px-4 py-2.5">
-                          <p className="font-medium text-slate-900">
-                            {line.producto.nombre}
-                          </p>
-                          <p className="font-mono text-xs text-slate-500">
-                            {line.producto.sku} · Disp:{" "}
-                            {formatQuantity(
-                              line.producto.stockActual,
-                              line.producto.unidadPermiteDecimales
-                            )}{" "}
-                            {line.producto.unidadAbreviatura}
-                          </p>
+                          <div className="flex items-center gap-2.5">
+                            <ProductThumbnail
+                              src={line.producto.imagenUrl}
+                              alt={line.producto.nombre}
+                              size="sm"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-medium text-slate-900">
+                                {line.producto.nombre}
+                              </p>
+                              <p className="font-mono text-xs text-slate-500">
+                                {line.producto.sku} · Disp:{" "}
+                                {formatQuantity(
+                                  line.producto.stockActual,
+                                  line.producto.unidadPermiteDecimales
+                                )}{" "}
+                                {line.producto.unidadAbreviatura}
+                              </p>
+                            </div>
+                          </div>
                         </td>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-1.5">

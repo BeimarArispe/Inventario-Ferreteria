@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Plus, Search, Pencil, Power, X, Package, Download } from "lucide-react";
+import { Plus, Search, Pencil, Power, X, Download } from "lucide-react";
+import { ProductThumbnail } from "@/components/inventario/product-thumbnail";
 import {
   formatMoney,
   formatQuantity,
@@ -297,18 +298,11 @@ export function ProductosClient({
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
-                        {p.imagenUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={p.imagenUrl}
-                            alt={p.nombre}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <Package className="h-4 w-4 text-slate-400" />
-                        )}
-                      </div>
+                      <ProductThumbnail
+                        src={p.imagenUrl}
+                        alt={p.nombre}
+                        size="md"
+                      />
                       <div className="min-w-0">
                         <p className="font-medium text-slate-900">{p.nombre}</p>
                         {p.marca && (
@@ -376,18 +370,11 @@ export function ProductosClient({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-start gap-2.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
-                    {p.imagenUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={p.imagenUrl}
-                        alt={p.nombre}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <Package className="h-4 w-4 text-slate-400" />
-                    )}
-                  </div>
+                  <ProductThumbnail
+                    src={p.imagenUrl}
+                    alt={p.nombre}
+                    size="md"
+                  />
                   <div className="min-w-0">
                     <p className="font-mono text-xs text-slate-500">{p.sku}</p>
                     <p className="font-medium text-slate-900">{p.nombre}</p>

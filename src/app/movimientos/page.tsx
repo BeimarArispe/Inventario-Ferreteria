@@ -14,6 +14,7 @@ export default async function MovimientosPage() {
             id: true,
             sku: true,
             nombre: true,
+            imagenUrl: true,
             unidadMedida: {
               select: { abreviatura: true, permiteDecimales: true },
             },
@@ -51,6 +52,7 @@ export default async function MovimientosPage() {
     productoId: m.producto.id,
     productoSku: m.producto.sku,
     productoNombre: m.producto.nombre,
+    productoImagenUrl: m.producto.imagenUrl,
     unidadAbreviatura: m.producto.unidadMedida.abreviatura,
     unidadPermiteDecimales: m.producto.unidadMedida.permiteDecimales,
     comprobanteId: m.comprobante?.id ?? null,

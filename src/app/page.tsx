@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatQuantity } from "@/lib/utils";
+import { ProductThumbnail } from "@/components/inventario/product-thumbnail";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function DashboardPage() {
           id: true,
           sku: true,
           nombre: true,
+          imagenUrl: true,
           stockActual: true,
           stockMinimo: true,
           unidadMedida: { select: { abreviatura: true, permiteDecimales: true } },
@@ -171,11 +173,18 @@ export default async function DashboardPage() {
                     href={`/productos/${item.id}/editar`}
                     className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-slate-50"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-slate-900">
-                        {item.nombre}
-                      </p>
-                      <p className="font-mono text-xs text-slate-500">{item.sku}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ProductThumbnail
+                        src={item.imagenUrl}
+                        alt={item.nombre}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-slate-900">
+                          {item.nombre}
+                        </p>
+                        <p className="font-mono text-xs text-slate-500">{item.sku}</p>
+                      </div>
                     </div>
                     <span
                       className={

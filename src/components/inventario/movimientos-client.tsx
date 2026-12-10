@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Plus, X, ArrowDownLeft, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { formatQuantity } from "@/lib/utils";
+import { ProductThumbnail } from "@/components/inventario/product-thumbnail";
 import { registrarMovimiento } from "@/app/movimientos/actions";
 import type { TipoMovimiento } from "@/lib/validations/fase2";
 
@@ -19,6 +20,7 @@ export interface MovimientoRow {
   productoId: number;
   productoSku: string;
   productoNombre: string;
+  productoImagenUrl: string | null;
   unidadAbreviatura: string;
   unidadPermiteDecimales: boolean;
   comprobanteId: number | null;
@@ -269,12 +271,21 @@ export function MovimientosClient({
                   </td>
                   <td className="px-4 py-2.5">{renderTipoBadge(m.tipo)}</td>
                   <td className="px-4 py-2.5">
-                    <p className="font-medium text-slate-900">
-                      {m.productoNombre}
-                    </p>
-                    <p className="font-mono text-xs text-slate-500">
-                      {m.productoSku}
-                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <ProductThumbnail
+                        src={m.productoImagenUrl}
+                        alt={m.productoNombre}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-900">
+                          {m.productoNombre}
+                        </p>
+                        <p className="font-mono text-xs text-slate-500">
+                          {m.productoSku}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums font-medium text-slate-900">
                     {formatQuantity(m.cantidad, m.unidadPermiteDecimales)}{" "}
