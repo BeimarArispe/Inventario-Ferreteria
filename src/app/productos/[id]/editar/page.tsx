@@ -15,7 +15,7 @@ export default async function EditarProductoPage({
     notFound();
   }
 
-  const [producto, categorias, unidades] = await Promise.all([
+  const [producto, categorias, unidades, proveedores] = await Promise.all([
     prisma.producto.findUnique({ where: { id: numericId } }),
     prisma.categoria.findMany({
       orderBy: { nombre: "asc" },
@@ -31,6 +31,10 @@ export default async function EditarProductoPage({
         activo: true,
       },
     }),
+    prisma.proveedor.findMany({
+      orderBy: { nombre: "asc" },
+      select: { id: true, nombre: true, activo: true },
+    }),
   ]);
 
   if (!producto) {
@@ -43,11 +47,15 @@ export default async function EditarProductoPage({
   const visibleUnidades = unidades.filter(
     (u) => u.activo || u.id === producto.unidadMedidaId
   );
+  const visibleProveedores = proveedores.filter(
+    (p) => p.activo || p.id === producto.proveedorId
+  );
 
   return (
     <ProductoForm
       categorias={visibleCategorias}
       unidades={visibleUnidades}
+      proveedores={visibleProveedores}
       initial={{
         id: producto.id,
         sku: producto.sku,
@@ -59,6 +67,7 @@ export default async function EditarProductoPage({
         imagenUrl: producto.imagenUrl ?? "",
         categoriaId: producto.categoriaId,
         unidadMedidaId: producto.unidadMedidaId,
+        proveedorId: producto.proveedorId,
         precioUnitario: Number(producto.precioUnitario).toFixed(2),
         stockActual: String(Number(producto.stockActual)),
         stockMinimo: String(Number(producto.stockMinimo)),

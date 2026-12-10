@@ -8,6 +8,7 @@ import {
   Plus,
   FileText,
   ArrowLeftRight,
+  Download,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatQuantity } from "@/lib/utils";
@@ -138,9 +139,20 @@ export default async function DashboardPage() {
             <h2 className="text-sm font-semibold text-slate-900">
               Alertas de reposición
             </h2>
-            <span className="font-mono text-xs text-slate-500">
-              {alertas.length} artículos
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs text-slate-500">
+                {alertas.length} artículos
+              </span>
+              {alertas.length > 0 && (
+                <a
+                  href="/api/export/stock-bajo"
+                  className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <Download className="h-3.5 w-3.5 text-slate-500" />
+                  CSV
+                </a>
+              )}
+            </div>
           </div>
           {alertas.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-slate-500">

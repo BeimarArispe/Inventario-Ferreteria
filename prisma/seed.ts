@@ -1,6 +1,34 @@
 import { PrismaClient } from "@prisma/client";
+import crypto from "node:crypto";
 
 const prisma = new PrismaClient();
+
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${derived}`;
+}
+
+const proveedoresBase = [
+  {
+    nombre: "Distribuidora Ferretera Central",
+    telefono: "700-11223",
+    correo: "pedidos@ferreteracentral.example",
+    notas: "Herramientas manuales, eléctricas y tornillería.",
+  },
+  {
+    nombre: "Importadora Eléctrica del Sur",
+    telefono: "700-44556",
+    correo: "ventas@electricasur.example",
+    notas: "Cables, cintas y material eléctrico.",
+  },
+  {
+    nombre: "Comercializadora Plomería y Obra",
+    telefono: "700-77889",
+    correo: "contacto@plomeriayobra.example",
+    notas: "Tuberías PVC, teflón, cemento y pinturas.",
+  },
+];
 
 const unidadesBase = [
   { nombre: "Pieza", abreviatura: "pz", permiteDecimales: false },
@@ -249,6 +277,25 @@ async function main() {
       create: categoria,
     });
   }
+
+  for (const prov of proveedoresBase) {
+    await prisma.proveedor.upsert({
+      where: { nombre: prov.nombre },
+      update: {},
+      create: prov,
+    });
+  }
+
+  await prisma.usuario.upsert({
+    where: { email: "admin@ferreteria.local" },
+    update: {},
+    create: {
+      nombre: "Administrador",
+      email: "admin@ferreteria.local",
+      passwordHash: hashPassword("admin1234"),
+      rol: "ADMIN",
+    },
+  });
 
   const [categoriasDb, unidadesDb] = await Promise.all([
     prisma.categoria.findMany(),

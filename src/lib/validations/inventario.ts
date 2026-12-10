@@ -94,6 +94,10 @@ export const productoBaseSchema = z.object({
     .number({ invalid_type_error: "Selecciona una unidad de medida" })
     .int()
     .positive("Selecciona una unidad de medida"),
+  proveedorId: z
+    .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
+    .optional()
+    .transform((v) => (typeof v === "number" ? v : null)),
   precioUnitario: z.coerce
     .number({ invalid_type_error: "Ingresa un precio válido" })
     .min(0, "El precio no puede ser negativo")

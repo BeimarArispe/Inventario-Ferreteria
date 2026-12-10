@@ -34,6 +34,35 @@ model UnidadMedida {
   @@map("unidades_medida")
 }
 
+model Proveedor {
+  id            Int        @id @default(autoincrement())
+  nombre        String     @unique
+  telefono      String?
+  correo        String?
+  notas         String?
+  activo        Boolean    @default(true)
+  creadoEn      DateTime   @default(now()) @map("creado_en")
+  actualizadoEn DateTime   @updatedAt @map("actualizado_en")
+  productos     Producto[]
+
+  @@map("proveedores")
+}
+
+model Usuario {
+  id            Int                    @id @default(autoincrement())
+  nombre        String
+  email         String                 @unique
+  passwordHash  String                 @map("password_hash")
+  rol           String                 @default("ALMACENERO") // ADMIN | ALMACENERO | CONSULTA
+  activo        Boolean                @default(true)
+  creadoEn      DateTime               @default(now()) @map("creado_en")
+  actualizadoEn DateTime               @updatedAt @map("actualizado_en")
+  comprobantes  Comprobante[]
+  movimientos   MovimientoInventario[]
+
+  @@map("usuarios")
+}
+
 model Producto {
   id             Int      @id @default(autoincrement())
   sku            String   @unique
@@ -48,17 +77,20 @@ model Producto {
   stockMinimo    Decimal  @default(0) @map("stock_minimo")
   categoriaId    Int      @map("categoria_id")
   unidadMedidaId Int      @map("unidad_medida_id")
+  proveedorId    Int?     @map("proveedor_id")
   activo         Boolean  @default(true)
   creadoEn       DateTime @default(now()) @map("creado_en")
   actualizadoEn  DateTime @updatedAt @map("actualizado_en")
 
   categoria           Categoria              @relation(fields: [categoriaId], references: [id])
   unidadMedida        UnidadMedida           @relation(fields: [unidadMedidaId], references: [id])
+  proveedor           Proveedor?             @relation(fields: [proveedorId], references: [id])
   movimientos         MovimientoInventario[]
   comprobanteDetalles ComprobanteDetalle[]
 
   @@index([categoriaId])
   @@index([unidadMedidaId])
+  @@index([proveedorId])
   @@index([nombre])
   @@map("productos")
 }
@@ -75,7 +107,9 @@ model Comprobante {
   observaciones     String?
   motivoAnulacion   String?   @map("motivo_anulacion")
   anuladoEn         DateTime? @map("anulado_en")
+  usuarioId         Int?      @map("usuario_id")
 
+  usuario     Usuario?               @relation(fields: [usuarioId], references: [id])
   detalles    ComprobanteDetalle[]
   movimientos MovimientoInventario[]
 
@@ -106,6 +140,7 @@ model MovimientoInventario {
   id              Int      @id @default(autoincrement())
   productoId      Int      @map("producto_id")
   comprobanteId   Int?     @map("comprobante_id")
+  usuarioId       Int?     @map("usuario_id")
   tipo            String   // ENTRADA | SALIDA | AJUSTE
   cantidad        Decimal
   stockAnterior   Decimal  @map("stock_anterior")
@@ -116,6 +151,7 @@ model MovimientoInventario {
 
   producto    Producto     @relation(fields: [productoId], references: [id])
   comprobante Comprobante? @relation(fields: [comprobanteId], references: [id])
+  usuario     Usuario?     @relation(fields: [usuarioId], references: [id])
 
   @@index([productoId])
   @@index([comprobanteId])

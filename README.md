@@ -16,6 +16,7 @@ Documentación de planificación y diseño para el **Sistema de Gestión de Inve
 | 4 | [Plan de Desarrollo](docs/04-plan-de-desarrollo.md) | Hoja de ruta dividida en fases incrementales (MVP, Kardex + Comprobantes PDF, y ampliaciones). |
 | 5 | [Pantallas y Flujos](docs/05-pantallas-y-flujos.md) | Mapa de vistas, flujos de operación (alta, Kardex y emisión/anulación de comprobantes) y pautas de UX. |
 | 6 | [Historias de Usuario](docs/06-historias-de-usuario.md) | Historias de usuario detalladas por épica con criterios de aceptación verificables. |
+| 7 | [Guía de Despliegue](docs/07-guia-de-despliegue.md) | Pasos para migrar de SQLite local a Neon (PostgreSQL) + Vercel y configurar respaldos. |
 
 ---
 
@@ -38,4 +39,4 @@ Documentación de planificación y diseño para el **Sistema de Gestión de Inve
 - [x] Configuración inicial del repositorio y base de datos (Fase 0)
 - [x] Desarrollo del MVP — Catálogo, Categorías, Unidades y Precios (Fase 1)
 - [x] Kardex y Comprobantes / Notas de Venta PDF (Fase 2)
-- [ ] Proveedores, exportación CSV, usuarios y despliegue en la nube (Fase 3)
+- [x] Proveedores, exportación CSV, usuarios/login y guía de despliegue en la nube (Fase 3)

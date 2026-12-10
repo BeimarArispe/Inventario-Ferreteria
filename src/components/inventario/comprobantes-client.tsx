@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Plus, Search, Printer } from "lucide-react";
+import { Plus, Search, Printer, Download } from "lucide-react";
 import { formatMoney } from "@/lib/utils";
 
 export interface ComprobanteListRow {
@@ -56,13 +56,22 @@ export function ComprobantesClient({
           </p>
         </div>
 
-        <Link
-          href="/comprobantes/nuevo"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-orange-600 px-3.5 text-sm font-medium text-white hover:bg-orange-700 transition-colors"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo comprobante
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/export/comprobantes"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            <Download className="h-4 w-4 text-slate-500" />
+            Exportar CSV
+          </a>
+          <Link
+            href="/comprobantes/nuevo"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-orange-600 px-3.5 text-sm font-medium text-white hover:bg-orange-700 transition-colors"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo comprobante
+          </Link>
+        </div>
       </div>
 
       <div className="rounded-lg border border-slate-200 bg-white p-3">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Plus, Search, Pencil, Power, X, Package } from "lucide-react";
+import { Plus, Search, Pencil, Power, X, Package, Download } from "lucide-react";
 import {
   formatMoney,
   formatQuantity,
@@ -162,13 +162,22 @@ export function ProductosClient({
           </p>
         </div>
 
-        <Link
-          href="/productos/nuevo"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-orange-600 px-3.5 text-sm font-medium text-white hover:bg-orange-700 transition-colors"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo producto
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/export/inventario"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            <Download className="h-4 w-4 text-slate-500" />
+            Exportar CSV
+          </a>
+          <Link
+            href="/productos/nuevo"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-orange-600 px-3.5 text-sm font-medium text-white hover:bg-orange-700 transition-colors"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo producto
+          </Link>
+        </div>
       </div>
 
       {/* Barra de búsqueda y filtros */}

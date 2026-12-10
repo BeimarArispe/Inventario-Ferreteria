@@ -22,6 +22,12 @@ export interface UnidadSelectOption {
   activo: boolean;
 }
 
+export interface ProveedorSelectOption {
+  id: number;
+  nombre: string;
+  activo: boolean;
+}
+
 export interface ProductoInitialValues {
   id: number;
   sku: string;
@@ -33,6 +39,7 @@ export interface ProductoInitialValues {
   imagenUrl: string;
   categoriaId: number;
   unidadMedidaId: number;
+  proveedorId: number | null;
   precioUnitario: string;
   stockActual: string;
   stockMinimo: string;
@@ -41,10 +48,12 @@ export interface ProductoInitialValues {
 export function ProductoForm({
   categorias,
   unidades,
+  proveedores = [],
   initial,
 }: {
   categorias: CategoriaSelectOption[];
   unidades: UnidadSelectOption[];
+  proveedores?: ProveedorSelectOption[];
   initial?: ProductoInitialValues;
 }) {
   const router = useRouter();
@@ -64,6 +73,9 @@ export function ProductoForm({
   );
   const [unidadMedidaId, setUnidadMedidaId] = useState<string>(
     initial ? String(initial.unidadMedidaId) : String(unidades[0]?.id ?? "")
+  );
+  const [proveedorId, setProveedorId] = useState<string>(
+    initial?.proveedorId ? String(initial.proveedorId) : ""
   );
   const [precioUnitario, setPrecioUnitario] = useState(
     initial?.precioUnitario ?? "0.00"
@@ -128,6 +140,7 @@ export function ProductoForm({
         imagenUrl,
         categoriaId,
         unidadMedidaId,
+        proveedorId: proveedorId ? Number(proveedorId) : null,
         precioUnitario,
         stockActual,
         stockMinimo,
@@ -533,14 +546,14 @@ export function ProductoForm({
           </div>
         </section>
 
-        {/* Bloque 3: Almacenamiento */}
+        {/* Bloque 3: Almacenamiento y Proveedor */}
         <section className="rounded-lg border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-3">
             <h2 className="text-sm font-semibold text-slate-900">
-              3. Almacenamiento
+              3. Almacenamiento y proveedor
             </h2>
           </div>
-          <div className="p-5">
+          <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label
                 htmlFor="prod-ubicacion"
@@ -559,6 +572,29 @@ export function ProductoForm({
               {fieldErrors.ubicacion && (
                 <p className="text-xs text-red-600">{fieldErrors.ubicacion}</p>
               )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="prod-proveedor"
+                className="block text-xs font-medium text-slate-700"
+              >
+                Proveedor habitual (opcional)
+              </label>
+              <select
+                id="prod-proveedor"
+                value={proveedorId}
+                onChange={(e) => setProveedorId(e.target.value)}
+                className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+              >
+                <option value="">Sin proveedor asignado</option>
+                {proveedores.map((prov) => (
+                  <option key={prov.id} value={String(prov.id)}>
+                    {prov.nombre}
+                    {!prov.activo ? " (Inactivo)" : ""}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </section>
