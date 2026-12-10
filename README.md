@@ -35,5 +35,6 @@ Documentación de planificación y diseño para el **Sistema de Gestión de Inve
 
 - [x] Definición detallada de alcance, requisitos, reglas de negocio e historias de usuario
 - [x] Documentación de arquitectura, modelo de datos, plan y flujos
-- [ ] Configuración inicial del repositorio y base de datos (Fase 0)
-- [ ] Desarrollo del MVP (Fase 1)
+- [x] Configuración inicial del repositorio y base de datos (Fase 0)
+- [x] Desarrollo del MVP — Catálogo, Categorías, Unidades y Precios (Fase 1)
+- [ ] Kardex y Comprobantes / Notas de Venta PDF (Fase 2)

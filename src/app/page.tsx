@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Package, AlertTriangle, PackageX, Tags, Ruler, Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { formatQuantity } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -54,10 +55,16 @@ export default async function DashboardPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/productos"
+            className="inline-flex h-9 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            Ver catálogo
+          </Link>
+          <Link
+            href="/productos/nuevo"
             className="inline-flex h-9 items-center gap-1.5 rounded-md bg-orange-600 px-3.5 text-sm font-medium text-white hover:bg-orange-700 transition-colors"
           >
             <Plus className="h-4 w-4" />
-            Ir a Productos
+            Nuevo producto
           </Link>
         </div>
       </div>
@@ -137,9 +144,10 @@ export default async function DashboardPage() {
                 const actual = Number(item.stockActual);
                 const isAgotado = actual <= 0;
                 return (
-                  <div
+                  <Link
                     key={item.id}
-                    className="flex items-center justify-between px-4 py-2.5 text-sm"
+                    href={`/productos/${item.id}/editar`}
+                    className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-slate-50"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium text-slate-900">
@@ -154,9 +162,10 @@ export default async function DashboardPage() {
                           : "rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-xs font-medium text-amber-800"
                       }
                     >
-                      {actual} {item.unidadMedida.abreviatura}
+                      {formatQuantity(actual, item.unidadMedida.permiteDecimales)}{" "}
+                      {item.unidadMedida.abreviatura}
                     </span>
-                  </div>
+                  </Link>
                 );
               })}
             </div>

@@ -1,32 +1,42 @@
 import { prisma } from "@/lib/prisma";
+import { ProductosClient } from "@/components/inventario/productos-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductosPage() {
-  const count = await prisma.producto.count();
+  const [productos, categorias] = await Promise.all([
+    prisma.producto.findMany({
+      orderBy: [{ activo: "desc" }, { nombre: "asc" }],
+      include: {
+        categoria: { select: { id: true, nombre: true } },
+        unidadMedida: {
+          select: { abreviatura: true, permiteDecimales: true },
+        },
+      },
+    }),
+    prisma.categoria.findMany({
+      where: { activo: true },
+      orderBy: { nombre: "asc" },
+      select: { id: true, nombre: true },
+    }),
+  ]);
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Productos
-          </h1>
-          <p className="text-sm text-slate-500">
-            Catálogo de artículos, precios unitarios y existencias
-          </p>
-        </div>
-      </div>
+  const rows = productos.map((p) => ({
+    id: p.id,
+    sku: p.sku,
+    codigoBarras: p.codigoBarras,
+    nombre: p.nombre,
+    marca: p.marca,
+    ubicacion: p.ubicacion,
+    precioUnitario: Number(p.precioUnitario),
+    stockActual: Number(p.stockActual),
+    stockMinimo: Number(p.stockMinimo),
+    activo: p.activo,
+    categoriaId: p.categoria.id,
+    categoriaNombre: p.categoria.nombre,
+    unidadAbreviatura: p.unidadMedida.abreviatura,
+    unidadPermiteDecimales: p.unidadMedida.permiteDecimales,
+  }));
 
-      <div className="rounded-lg border border-slate-200 bg-white px-6 py-12 text-center">
-        <p className="text-sm font-medium text-slate-900">
-          Módulo de Productos preparado ({count} registros)
-        </p>
-        <p className="mt-1 text-sm text-slate-500">
-          El listado completo, buscador, filtros y formulario de alta/edición se
-          implementarán en el siguiente paso (Fase 1).
-        </p>
-      </div>
-    </div>
-  );
+  return <ProductosClient productos={rows} categorias={categorias} />;
 }
