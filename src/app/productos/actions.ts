@@ -15,6 +15,7 @@ export interface ProductoFormPayload {
   descripcion?: string;
   marca?: string;
   ubicacion?: string;
+  imagenUrl?: string;
   categoriaId: number | string;
   unidadMedidaId: number | string;
   precioUnitario: number | string;
@@ -108,6 +109,7 @@ async function validateProductoPayload(
       descripcion: data.descripcion || null,
       marca: data.marca || null,
       ubicacion: data.ubicacion || null,
+      imagenUrl: data.imagenUrl || null,
       categoriaId: data.categoriaId,
       unidadMedidaId: data.unidadMedidaId,
       precioUnitario: data.precioUnitario,

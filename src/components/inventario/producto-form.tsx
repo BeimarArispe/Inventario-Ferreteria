@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ImagePlus, Trash2, Upload } from "lucide-react";
 import { CURRENCY_SYMBOL } from "@/lib/utils";
 import { createProducto, updateProducto } from "@/app/productos/actions";
 
@@ -29,6 +29,7 @@ export interface ProductoInitialValues {
   descripcion: string;
   marca: string;
   ubicacion: string;
+  imagenUrl: string;
   categoriaId: number;
   unidadMedidaId: number;
   precioUnitario: string;
@@ -54,6 +55,9 @@ export function ProductoForm({
   const [marca, setMarca] = useState(initial?.marca ?? "");
   const [descripcion, setDescripcion] = useState(initial?.descripcion ?? "");
   const [ubicacion, setUbicacion] = useState(initial?.ubicacion ?? "");
+  const [imagenUrl, setImagenUrl] = useState(initial?.imagenUrl ?? "");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [categoriaId, setCategoriaId] = useState<string>(
     initial ? String(initial.categoriaId) : String(categorias[0]?.id ?? "")
   );
@@ -75,6 +79,37 @@ export function ProductoForm({
   const permiteDecimales = selectedUnidad?.permiteDecimales ?? false;
   const qtyStep = permiteDecimales ? "0.001" : "1";
 
+  const handleImageFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadError(null);
+    setUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/uploads/productos", {
+        method: "POST",
+        body: formData,
+      });
+      const json = (await res.json()) as { url?: string; error?: string };
+
+      if (!res.ok || !json.url) {
+        setUploadError(json.error || "No se pudo subir la imagen.");
+        return;
+      }
+      setImagenUrl(json.url);
+    } catch {
+      setUploadError("Error de conexión al subir la imagen.");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -88,6 +123,7 @@ export function ProductoForm({
         descripcion,
         marca,
         ubicacion,
+        imagenUrl,
         categoriaId,
         unidadMedidaId,
         precioUnitario,
@@ -274,6 +310,73 @@ export function ProductoForm({
                   {fieldErrors.descripcion}
                 </p>
               )}
+            </div>
+
+            {/* Imagen del producto */}
+            <div className="space-y-2 sm:col-span-2 border-t border-slate-100 pt-4">
+              <label className="block text-xs font-medium text-slate-700">
+                Imagen del producto (opcional)
+              </label>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50">
+                  {imagenUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={imagenUrl}
+                      alt={nombre || "Vista previa"}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <ImagePlus className="h-6 w-6 text-slate-400" />
+                  )}
+                </div>
+
+                <div className="flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingImage ? "Subiendo..." : "Subir foto"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleImageFileChange}
+                        disabled={uploadingImage}
+                        className="sr-only"
+                      />
+                    </label>
+                    {imagenUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setImagenUrl("")}
+                        className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Quitar
+                      </button>
+                    )}
+                    <span className="text-[11px] text-slate-500">
+                      JPG, PNG o WebP · Máx. 2 MB
+                    </span>
+                  </div>
+
+                  <input
+                    id="prod-imagen-url"
+                    type="text"
+                    value={imagenUrl}
+                    onChange={(e) => setImagenUrl(e.target.value)}
+                    placeholder="O pega una URL directa (https://...)"
+                    className="h-8 w-full rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                  />
+                  {uploadError && (
+                    <p className="text-xs text-red-600">{uploadError}</p>
+                  )}
+                  {fieldErrors.imagenUrl && (
+                    <p className="text-xs text-red-600">
+                      {fieldErrors.imagenUrl}
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </section>

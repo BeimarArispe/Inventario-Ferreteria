@@ -42,6 +42,7 @@ model Producto {
   descripcion    String?
   marca          String?
   ubicacion      String?
+  imagenUrl      String?      @map("imagen_url")
   precioUnitario Decimal      @default(0) @map("precio_unitario")
   stockActual    Decimal      @default(0) @map("stock_actual")
   stockMinimo    Decimal      @default(0) @map("stock_minimo")

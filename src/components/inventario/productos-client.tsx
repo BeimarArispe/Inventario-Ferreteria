@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Plus, Search, Pencil, Power, X } from "lucide-react";
+import { Plus, Search, Pencil, Power, X, Package } from "lucide-react";
 import {
   formatMoney,
   formatQuantity,
@@ -18,6 +18,7 @@ export interface ProductoListRow {
   nombre: string;
   marca: string | null;
   ubicacion: string | null;
+  imagenUrl: string | null;
   precioUnitario: number;
   stockActual: number;
   stockMinimo: number;
@@ -286,10 +287,26 @@ export function ProductosClient({
                     {p.sku}
                   </td>
                   <td className="px-4 py-2.5">
-                    <p className="font-medium text-slate-900">{p.nombre}</p>
-                    {p.marca && (
-                      <p className="text-xs text-slate-500">{p.marca}</p>
-                    )}
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
+                        {p.imagenUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={p.imagenUrl}
+                            alt={p.nombre}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Package className="h-4 w-4 text-slate-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-900">{p.nombre}</p>
+                        {p.marca && (
+                          <p className="text-xs text-slate-500">{p.marca}</p>
+                        )}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-2.5 text-slate-600">
                     {p.categoriaNombre}
@@ -349,14 +366,28 @@ export function ProductosClient({
               className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-mono text-xs text-slate-500">{p.sku}</p>
-                  <p className="font-medium text-slate-900">{p.nombre}</p>
-                  <p className="text-xs text-slate-500">
-                    {p.categoriaNombre}
-                    {p.marca ? ` · ${p.marca}` : ""}
-                    {p.ubicacion ? ` · ${p.ubicacion}` : ""}
-                  </p>
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
+                    {p.imagenUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={p.imagenUrl}
+                        alt={p.nombre}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <Package className="h-4 w-4 text-slate-400" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-mono text-xs text-slate-500">{p.sku}</p>
+                    <p className="font-medium text-slate-900">{p.nombre}</p>
+                    <p className="text-xs text-slate-500">
+                      {p.categoriaNombre}
+                      {p.marca ? ` · ${p.marca}` : ""}
+                      {p.ubicacion ? ` · ${p.ubicacion}` : ""}
+                    </p>
+                  </div>
                 </div>
                 {renderStockBadge(p)}
               </div>

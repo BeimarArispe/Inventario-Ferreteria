@@ -56,6 +56,7 @@ export default async function EditarProductoPage({
         descripcion: producto.descripcion ?? "",
         marca: producto.marca ?? "",
         ubicacion: producto.ubicacion ?? "",
+        imagenUrl: producto.imagenUrl ?? "",
         categoriaId: producto.categoriaId,
         unidadMedidaId: producto.unidadMedidaId,
         precioUnitario: Number(producto.precioUnitario).toFixed(2),

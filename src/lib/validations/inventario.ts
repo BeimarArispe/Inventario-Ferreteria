@@ -73,6 +73,19 @@ export const productoBaseSchema = z.object({
     .max(100, "La ubicación no puede superar 100 caracteres")
     .optional()
     .or(z.literal("")),
+  imagenUrl: z
+    .string()
+    .trim()
+    .max(500, "La ruta de la imagen es demasiado larga")
+    .refine(
+      (v) =>
+        v === "" ||
+        v.startsWith("/uploads/") ||
+        /^https?:\/\/.+/i.test(v),
+      "Ingresa una URL válida (http/https) o sube una imagen"
+    )
+    .optional()
+    .or(z.literal("")),
   categoriaId: z.coerce
     .number({ invalid_type_error: "Selecciona una categoría válida" })
     .int()

@@ -13,6 +13,10 @@
 prisma/*.db
 prisma/*.db-journal
 
+# Local uploaded product images
+public/uploads/*
+!public/uploads/.gitkeep
+
 # Logs & misc
 npm-debug.log*
 .DS_Store

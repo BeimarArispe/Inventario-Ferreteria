@@ -28,6 +28,7 @@ export default async function ProductosPage() {
     nombre: p.nombre,
     marca: p.marca,
     ubicacion: p.ubicacion,
+    imagenUrl: p.imagenUrl,
     precioUnitario: Number(p.precioUnitario),
     stockActual: Number(p.stockActual),
     stockMinimo: Number(p.stockMinimo),
