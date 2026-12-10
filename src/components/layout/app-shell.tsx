@@ -31,8 +31,8 @@ const primaryNav: NavItem[] = [
 ];
 
 const secondaryNav: NavItem[] = [
-  { label: "Comprobantes", href: "/comprobantes", icon: FileText, badge: "Fase 2" },
-  { label: "Movimientos", href: "/movimientos", icon: ArrowLeftRight, badge: "Fase 2" },
+  { label: "Comprobantes", href: "/comprobantes", icon: FileText },
+  { label: "Movimientos", href: "/movimientos", icon: ArrowLeftRight },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -110,15 +110,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 print:bg-white">
       {/* Sidebar escritorio */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-slate-800 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-slate-800 lg:block print:hidden">
         {sidebarContent}
       </aside>
 
       {/* Drawer móvil */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden print:hidden">
           <div
             className="fixed inset-0 bg-slate-900/60"
             onClick={() => setMobileOpen(false)}
@@ -138,9 +138,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Contenido principal */}
-      <div className="lg:pl-60">
+      <div className="lg:pl-60 print:pl-0">
         {/* Barra superior móvil */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden print:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}

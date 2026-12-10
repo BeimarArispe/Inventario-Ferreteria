@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { Package, AlertTriangle, PackageX, Tags, Ruler, Plus } from "lucide-react";
+import {
+  Package,
+  AlertTriangle,
+  PackageX,
+  Tags,
+  Ruler,
+  Plus,
+  FileText,
+  ArrowLeftRight,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatQuantity } from "@/lib/utils";
 
@@ -52,12 +61,13 @@ export default async function DashboardPage() {
             Estado actual del almacén principal
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
-            href="/productos"
-            className="inline-flex h-9 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            href="/comprobantes/nuevo"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
           >
-            Ver catálogo
+            <FileText className="h-4 w-4 text-slate-500" />
+            Nuevo comprobante
           </Link>
           <Link
             href="/productos/nuevo"
@@ -202,6 +212,26 @@ export default async function DashboardPage() {
               <span className="font-mono text-xs text-slate-500">
                 {totalUnidades}
               </span>
+            </Link>
+            <Link
+              href="/comprobantes"
+              className="flex items-center justify-between px-4 py-3 hover:bg-slate-50"
+            >
+              <span className="flex items-center gap-2.5 text-slate-700">
+                <FileText className="h-4 w-4 text-slate-400" />
+                Comprobantes
+              </span>
+              <span className="text-xs text-slate-400">Ver →</span>
+            </Link>
+            <Link
+              href="/movimientos"
+              className="flex items-center justify-between px-4 py-3 hover:bg-slate-50"
+            >
+              <span className="flex items-center gap-2.5 text-slate-700">
+                <ArrowLeftRight className="h-4 w-4 text-slate-400" />
+                Movimientos (Kardex)
+              </span>
+              <span className="text-xs text-slate-400">Ver →</span>
             </Link>
           </div>
         </section>

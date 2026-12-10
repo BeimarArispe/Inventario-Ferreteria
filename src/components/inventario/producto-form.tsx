@@ -478,9 +478,26 @@ export function ProductoForm({
                 min="0"
                 step={qtyStep}
                 value={stockActual}
+                readOnly={Boolean(initial)}
                 onChange={(e) => setStockActual(e.target.value)}
-                className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 font-mono text-sm tabular-nums text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                className={
+                  initial
+                    ? "h-9 w-full cursor-not-allowed rounded-md border border-slate-200 bg-slate-100 px-3 font-mono text-sm tabular-nums text-slate-600"
+                    : "h-9 w-full rounded-md border border-slate-300 bg-white px-3 font-mono text-sm tabular-nums text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                }
               />
+              {initial && (
+                <p className="text-[11px] text-slate-500">
+                  Para modificar existencias usa{" "}
+                  <Link
+                    href="/movimientos"
+                    className="font-medium text-orange-700 hover:underline"
+                  >
+                    Movimientos (Kardex)
+                  </Link>{" "}
+                  o emite un comprobante.
+                </p>
+              )}
               {fieldErrors.stockActual && (
                 <p className="text-xs text-red-600">
                   {fieldErrors.stockActual}

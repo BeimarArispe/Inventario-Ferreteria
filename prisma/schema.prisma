@@ -35,28 +35,90 @@ model UnidadMedida {
 }
 
 model Producto {
-  id             Int          @id @default(autoincrement())
-  sku            String       @unique
-  codigoBarras   String?      @unique @map("codigo_barras")
+  id             Int      @id @default(autoincrement())
+  sku            String   @unique
+  codigoBarras   String?  @unique @map("codigo_barras")
   nombre         String
   descripcion    String?
   marca          String?
   ubicacion      String?
-  imagenUrl      String?      @map("imagen_url")
-  precioUnitario Decimal      @default(0) @map("precio_unitario")
-  stockActual    Decimal      @default(0) @map("stock_actual")
-  stockMinimo    Decimal      @default(0) @map("stock_minimo")
-  categoriaId    Int          @map("categoria_id")
-  unidadMedidaId Int          @map("unidad_medida_id")
-  activo         Boolean      @default(true)
-  creadoEn       DateTime     @default(now()) @map("creado_en")
-  actualizadoEn  DateTime     @updatedAt @map("actualizado_en")
+  imagenUrl      String?  @map("imagen_url")
+  precioUnitario Decimal  @default(0) @map("precio_unitario")
+  stockActual    Decimal  @default(0) @map("stock_actual")
+  stockMinimo    Decimal  @default(0) @map("stock_minimo")
+  categoriaId    Int      @map("categoria_id")
+  unidadMedidaId Int      @map("unidad_medida_id")
+  activo         Boolean  @default(true)
+  creadoEn       DateTime @default(now()) @map("creado_en")
+  actualizadoEn  DateTime @updatedAt @map("actualizado_en")
 
-  categoria    Categoria    @relation(fields: [categoriaId], references: [id])
-  unidadMedida UnidadMedida @relation(fields: [unidadMedidaId], references: [id])
+  categoria           Categoria              @relation(fields: [categoriaId], references: [id])
+  unidadMedida        UnidadMedida           @relation(fields: [unidadMedidaId], references: [id])
+  movimientos         MovimientoInventario[]
+  comprobanteDetalles ComprobanteDetalle[]
 
   @@index([categoriaId])
   @@index([unidadMedidaId])
   @@index([nombre])
   @@map("productos")
+}
+
+model Comprobante {
+  id                Int       @id @default(autoincrement())
+  numeroCorrelativo String    @unique @map("numero_correlativo")
+  fechaEmision      DateTime  @default(now()) @map("fecha_emision")
+  clienteNombre     String?   @map("cliente_nombre")
+  clienteDocumento  String?   @map("cliente_documento")
+  subtotal          Decimal
+  total             Decimal
+  estado            String    @default("EMITIDO") // EMITIDO | ANULADO
+  observaciones     String?
+  motivoAnulacion   String?   @map("motivo_anulacion")
+  anuladoEn         DateTime? @map("anulado_en")
+
+  detalles    ComprobanteDetalle[]
+  movimientos MovimientoInventario[]
+
+  @@index([fechaEmision])
+  @@index([estado])
+  @@map("comprobantes")
+}
+
+model ComprobanteDetalle {
+  id                        Int     @id @default(autoincrement())
+  comprobanteId             Int     @map("comprobante_id")
+  productoId                Int     @map("producto_id")
+  nombreProductoSnapshot    String  @map("nombre_producto_snapshot")
+  unidadAbreviaturaSnapshot String  @map("unidad_abreviatura_snapshot")
+  cantidad                  Decimal
+  precioUnitarioSnapshot    Decimal @map("precio_unitario_snapshot")
+  subtotalLinea             Decimal @map("subtotal_linea")
+
+  comprobante Comprobante @relation(fields: [comprobanteId], references: [id])
+  producto    Producto    @relation(fields: [productoId], references: [id])
+
+  @@index([comprobanteId])
+  @@index([productoId])
+  @@map("comprobante_detalles")
+}
+
+model MovimientoInventario {
+  id              Int      @id @default(autoincrement())
+  productoId      Int      @map("producto_id")
+  comprobanteId   Int?     @map("comprobante_id")
+  tipo            String   // ENTRADA | SALIDA | AJUSTE
+  cantidad        Decimal
+  stockAnterior   Decimal  @map("stock_anterior")
+  stockResultante Decimal  @map("stock_resultante")
+  motivo          String
+  referencia      String?
+  creadoEn        DateTime @default(now()) @map("creado_en")
+
+  producto    Producto     @relation(fields: [productoId], references: [id])
+  comprobante Comprobante? @relation(fields: [comprobanteId], references: [id])
+
+  @@index([productoId])
+  @@index([comprobanteId])
+  @@index([creadoEn])
+  @@map("movimientos_inventario")
 }

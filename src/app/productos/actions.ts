@@ -125,12 +125,30 @@ export async function createProducto(
   const validation = await validateProductoPayload(input);
   if (!validation.ok) return validation;
 
-  const created = await prisma.producto.create({
-    data: validation.data,
-    select: { id: true },
+  const created = await prisma.$transaction(async (tx) => {
+    const prod = await tx.producto.create({
+      data: validation.data,
+      select: { id: true },
+    });
+
+    if (validation.data.stockActual > 0) {
+      await tx.movimientoInventario.create({
+        data: {
+          productoId: prod.id,
+          tipo: "ENTRADA",
+          cantidad: validation.data.stockActual,
+          stockAnterior: 0,
+          stockResultante: validation.data.stockActual,
+          motivo: "Stock inicial al registrar producto",
+        },
+      });
+    }
+
+    return prod;
   });
 
   revalidatePath("/productos");
+  revalidatePath("/movimientos");
   revalidatePath("/");
   return { ok: true, data: { id: created.id } };
 }
@@ -142,9 +160,12 @@ export async function updateProducto(
   const validation = await validateProductoPayload(input, id);
   if (!validation.ok) return validation;
 
+  const { stockActual: _ignoredStock, ...updatableData } = validation.data;
+  void _ignoredStock;
+
   await prisma.producto.update({
     where: { id },
-    data: validation.data,
+    data: updatableData,
   });
 
   revalidatePath("/productos");

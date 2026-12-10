@@ -1,22 +1,72 @@
-export default function MovimientosPage() {
+import { prisma } from "@/lib/prisma";
+import { MovimientosClient } from "@/components/inventario/movimientos-client";
+
+export const dynamic = "force-dynamic";
+
+export default async function MovimientosPage() {
+  const [movimientos, productos] = await Promise.all([
+    prisma.movimientoInventario.findMany({
+      orderBy: { creadoEn: "desc" },
+      take: 200,
+      include: {
+        producto: {
+          select: {
+            id: true,
+            sku: true,
+            nombre: true,
+            unidadMedida: {
+              select: { abreviatura: true, permiteDecimales: true },
+            },
+          },
+        },
+        comprobante: {
+          select: { id: true, numeroCorrelativo: true },
+        },
+      },
+    }),
+    prisma.producto.findMany({
+      where: { activo: true },
+      orderBy: { nombre: "asc" },
+      select: {
+        id: true,
+        sku: true,
+        nombre: true,
+        stockActual: true,
+        unidadMedida: {
+          select: { abreviatura: true, permiteDecimales: true },
+        },
+      },
+    }),
+  ]);
+
+  const movRows = movimientos.map((m) => ({
+    id: m.id,
+    tipo: m.tipo,
+    cantidad: Number(m.cantidad),
+    stockAnterior: Number(m.stockAnterior),
+    stockResultante: Number(m.stockResultante),
+    motivo: m.motivo,
+    referencia: m.referencia,
+    creadoEn: m.creadoEn.toISOString(),
+    productoId: m.producto.id,
+    productoSku: m.producto.sku,
+    productoNombre: m.producto.nombre,
+    unidadAbreviatura: m.producto.unidadMedida.abreviatura,
+    unidadPermiteDecimales: m.producto.unidadMedida.permiteDecimales,
+    comprobanteId: m.comprobante?.id ?? null,
+    comprobanteNumero: m.comprobante?.numeroCorrelativo ?? null,
+  }));
+
+  const prodOptions = productos.map((p) => ({
+    id: p.id,
+    sku: p.sku,
+    nombre: p.nombre,
+    stockActual: Number(p.stockActual),
+    unidadAbreviatura: p.unidadMedida.abreviatura,
+    unidadPermiteDecimales: p.unidadMedida.permiteDecimales,
+  }));
+
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Movimientos (Kardex)
-        </h1>
-        <p className="text-sm text-slate-500">
-          Historial de entradas, salidas y ajustes de inventario
-        </p>
-      </div>
-      <div className="rounded-lg border border-slate-200 bg-white px-6 py-12 text-center">
-        <p className="text-sm font-medium text-slate-900">
-          Módulo planificado para Fase 2
-        </p>
-        <p className="mt-1 text-sm text-slate-500">
-          Aquí se registrarán todas las entradas por reposición, salidas manuales, ajustes físicos y salidas por comprobantes.
-        </p>
-      </div>
-    </div>
+    <MovimientosClient movimientos={movRows} productos={prodOptions} />
   );
 }
